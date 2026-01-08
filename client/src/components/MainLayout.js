@@ -40,7 +40,7 @@ const MainLayout = () => {
     }
   };
 
-  const handleSave = async () => {
+  const handleSave = React.useCallback(async () => {
     if (!activeFile) return;
     try {
         await api.put(`/projects/files/${activeFile._id}`, { content: activeFile.content });
@@ -49,7 +49,7 @@ const MainLayout = () => {
     } catch (err) {
         alert("Failed to save: " + err.message);
     }
-  };
+  }, [activeFile]);
 
   // Keyboard shortcuts
   React.useEffect(() => {
@@ -61,7 +61,7 @@ const MainLayout = () => {
       };
       window.addEventListener('keydown', handleKeyDown);
       return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeFile]); // Re-bind when activeFile changes to get latest content from closure if needed,
+  }, [handleSave]);
                     // though Redux state access inside handleSave via selector might be stale if not careful.
                     // Better to use ref or rely on the selector updating.
                     // Actually, 'activeFile' in handleSave is from the closure of the render.

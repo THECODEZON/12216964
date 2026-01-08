@@ -109,7 +109,7 @@ const FileExplorer = () => {
           // Default to creating in root for now, unless we track a "selected folder"
           const parentId = currentProject.rootFolder._id || currentProject.rootFolder;
 
-          const res = await api.post('/projects/files', {
+          await api.post('/projects/files', {
               parentId,
               name,
               type
