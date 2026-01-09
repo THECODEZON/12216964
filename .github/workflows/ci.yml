@@ -1,0 +1,52 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x]
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v3
+      with:
+        node-version: ${{ matrix.node-version }}
+
+    # Backend Setup
+    - name: Install Backend Dependencies
+      run: |
+        cd backend
+        npm install
+
+    # Frontend Setup
+    - name: Install Frontend Dependencies
+      run: |
+        cd frontend
+        npm install
+
+    - name: Build Frontend
+      run: |
+        cd frontend
+        npm run build --if-present
+
+    # Test Frontend
+    - name: Test Frontend
+      run: |
+        cd frontend
+        npm test -- --watchAll=false
+
+    # Docker Build Test
+    - name: Build Docker Images
+      run: |
+        docker build -t support-backend ./backend
+        docker build -t support-frontend ./frontend
